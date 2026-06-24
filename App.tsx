@@ -27,6 +27,7 @@ import { ApplySelectionPage } from './ApplySelectionPage';
 import { ManualCheckInPage } from './ManualCheckInPage';
 import { BusinessTripPage } from './BusinessTripPage';
 import { LeaveRequestPage } from './LeaveRequestPage';
+import { ChannelBindingPage } from './ChannelBindingPage';
 import { BottomNav, Tab } from './BottomNav';
 
 interface HistoryItem {
@@ -118,6 +119,8 @@ export const App = () => {
                 return <DocumentsPage onBack={onBack} />;
             case 'share':
                 return <SharePage onBack={onBack} />;
+            case 'channel-binding':
+                return <ChannelBindingPage onBack={onBack} />;
             case 'personal-info':
                  return <PersonalInfoPage onBack={onBack} />;
             case 'work-history':

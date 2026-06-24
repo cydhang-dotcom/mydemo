@@ -7,9 +7,15 @@ import {
     ChevronDownIcon 
 } from './icons';
 import { servicesData } from './mockdata';
-import type { ServiceStatus } from './types';
+import type { Service } from './types';
 
-const ProfileCard = ({ navigateTo }: { navigateTo: (page: string, params?: any) => void; }) => (
+// FIX: Define props with an interface and use React.FC to correctly type the component,
+// which resolves issues with special props like 'key'.
+interface ProfileCardProps {
+    navigateTo: (page: string, params?: any) => void;
+}
+
+const ProfileCard: React.FC<ProfileCardProps> = ({ navigateTo }) => (
     <div 
         onClick={() => navigateTo('employee-info')}
         className="mx-4 mt-4 mb-6 bg-white rounded-2xl p-6 shadow-sm border border-slate-50 flex items-center justify-between group cursor-pointer active:scale-[0.98] transition-all"
@@ -48,17 +54,80 @@ const ProfileCard = ({ navigateTo }: { navigateTo: (page: string, params?: any) 
     </div>
 );
 
-const statusStyles: { [key in ServiceStatus]: string } = {
-    '未处理': 'text-orange-600 bg-orange-50 border-orange-100',
-    '处理中': 'text-blue-600 bg-blue-50 border-blue-100',
-    '完成': 'text-slate-500 bg-slate-50 border-slate-100'
+// FIX: Define props with an interface and use React.FC to correctly type the component,
+// which resolves issues with special props like 'key'.
+interface ServiceItemProps {
+    service: Service;
+    onClick: () => void;
+}
+
+const ServiceItem: React.FC<ServiceItemProps> = ({ service, onClick }) => {
+    const isCompleted = service.status === '完成';
+    const isAbnormal = service.status === '未处理';
+    
+    // Determine time text (mocking time based on status for visual fidelity to screenshot)
+    const timeText = isCompleted ? '1 天前' : '3 年前';
+    const title = service.type === '其他' ? '个人服务' : `${service.type} ${service.target}`;
+
+    return (
+        <div 
+            onClick={onClick} 
+            className="flex items-start justify-between py-4 group cursor-pointer active:bg-slate-50/50 transition-colors"
+        >
+            <div className="flex items-start">
+                {/* Status Dot */}
+                <div className={`w-2 h-2 rounded-full mt-2 mr-4 flex-shrink-0 ${
+                    isCompleted ? 'bg-slate-300' : 'bg-orange-400'
+                }`}></div>
+                
+                <div className="flex flex-col">
+                    <h4 className="text-[15px] font-bold text-slate-800 leading-tight group-hover:text-[#5fc38f] transition-colors">
+                        {title}
+                    </h4>
+                    <p className="text-[12px] text-slate-400 mt-1 font-medium">
+                        新增任务 {timeText}
+                    </p>
+                    
+                    {/* Specific Tags for 'Add Staff' type as seen in the screenshot */}
+                    {service.type === '增员' && (
+                        <div className="flex flex-wrap gap-2 mt-2">
+                            {['社保', '公积金', '工资', '个税'].map(tag => (
+                                <span key={tag} className="text-[10px] text-slate-400 font-bold px-1.5 py-0.5 bg-slate-50 rounded border border-slate-100/50">
+                                    {tag}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            </div>
+            <ChevronRightIcon className="w-5 h-5 text-slate-200 mt-0.5 group-hover:text-slate-400 transition-colors" />
+        </div>
+    );
 };
 
-const statusDots: { [key in ServiceStatus]: string } = {
-    '未处理': 'bg-orange-400',
-    '处理中': 'bg-blue-500',
-    '完成': 'bg-slate-300'
-};
+// FIX: Define props with an interface and use React.FC to correctly type the component,
+// which resolves issues with special props like 'key'.
+interface MenuListItemProps {
+    icon: React.ReactNode;
+    label: string;
+    onClick: () => void;
+    isLast?: boolean;
+}
+
+const MenuListItem: React.FC<MenuListItemProps> = ({ icon, label, onClick, isLast }) => (
+    <div 
+        onClick={onClick} 
+        className={`flex items-center justify-between p-5 hover:bg-slate-50 cursor-pointer active:bg-slate-100 transition-colors ${!isLast ? 'border-b border-slate-50' : ''}`}
+    >
+        <div className="flex items-center space-x-4">
+            <div className="text-slate-600">
+                {React.cloneElement(icon as React.ReactElement, { className: 'w-6 h-6 stroke-[1.5]' })}
+            </div>
+            <span className="text-base font-bold text-slate-700">{label}</span>
+        </div>
+        <ChevronRightIcon className="text-slate-200 w-5 h-5" />
+    </div>
+);
 
 export const HomePage = ({ navigateTo }: { navigateTo: (page: string, params?: any) => void; }) => {
     const mainActions = [
@@ -69,16 +138,14 @@ export const HomePage = ({ navigateTo }: { navigateTo: (page: string, params?: a
         { name: '考勤汇总', icon: <CalendarIcon />, action: () => navigateTo('attendance') },
     ];
     
-    const serviceItems = servicesData.slice(0, 3);
-    const inProgressCount = servicesData.filter(s => s.status === '处理中').length;
+    // Sort services to show pending/incomplete ones first for 'Todo' feel
+    const sortedServices = [...servicesData].sort((a, b) => {
+        if (a.status === '完成' && b.status !== '完成') return 1;
+        if (a.status !== '完成' && b.status === '完成') return -1;
+        return 0;
+    }).slice(0, 3);
 
-    const settingItems = [
-        { name: '个人信息', icon: <UserCircleIcon />, action: () => navigateTo('employee-info') },
-        { name: '优惠券', icon: <TicketIcon />, action: () => navigateTo('coupons') },
-        { name: '档案包', icon: <FolderIcon />, action: () => navigateTo('documents') },
-        { name: '分享班步', icon: <ShareIcon />, action: () => navigateTo('share') },
-        { name: '设置', icon: <CogIcon />, action: () => {} },
-    ];
+    const inProgressCount = servicesData.filter(s => s.status === '处理中' || s.status === '未处理').length;
 
     return (
          <div className="w-full flex flex-col min-h-full bg-[#f8fbfd]">
@@ -97,13 +164,14 @@ export const HomePage = ({ navigateTo }: { navigateTo: (page: string, params?: a
                 <ProfileCard navigateTo={navigateTo} />
                 
                 <div className="px-4 space-y-6">
+                    {/* 我的服务入口 - Grid icons */}
                     <div className="p-5 bg-white rounded-2xl shadow-sm border border-slate-50">
                         <h3 className="font-bold text-slate-900 mb-6 text-base px-1">我的服务入口</h3>
                         <div className="grid grid-cols-4 gap-y-6 text-center">
                             {mainActions.map(action => (
                                 <div key={action.name} onClick={action.action} className="cursor-pointer group flex flex-col items-center">
-                                    <div className="w-14 h-14 bg-emerald-50/50 text-[#5fc38f] rounded-2xl flex items-center justify-center mb-2.5 transition-all group-active:scale-95 border border-emerald-50/50">
-                                      {React.cloneElement(action.icon, { className: 'w-7 h-7' })}
+                                    <div className="w-14 h-14 bg-slate-50 text-[#5fc38f] rounded-2xl flex items-center justify-center mb-2.5 transition-all group-active:scale-95 border border-slate-100/50">
+                                      {React.cloneElement(action.icon, { className: 'w-7 h-7 stroke-[1.5]' })}
                                     </div>
                                     <p className="text-[12px] text-slate-600 font-semibold">{action.name}</p>
                                 </div>
@@ -111,61 +179,53 @@ export const HomePage = ({ navigateTo }: { navigateTo: (page: string, params?: a
                         </div>
                     </div>
                 
+                    {/* 我的服务 - Todo/Status List Section */}
                     <div className="p-6 bg-white rounded-2xl shadow-sm border border-slate-50">
-                        <div className="flex justify-between items-center mb-6">
+                        <div className="flex justify-between items-center mb-4">
                             <div className="flex items-center">
-                                <h3 className="font-bold text-slate-900 text-lg">办理进度</h3>
+                                <h3 className="font-bold text-slate-900 text-lg">我的服务</h3>
                                 {inProgressCount > 0 && (
-                                    <span className="ml-2.5 bg-red-500 text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
+                                    <span className="ml-2 bg-red-500 text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
                                         {inProgressCount}
                                     </span>
                                 )}
                             </div>
-                            <button onClick={() => navigateTo('services')} className="text-sm font-bold text-slate-400 hover:text-[#5fc38f] transition-colors flex items-center">
-                                全部 <ChevronRightIcon className="w-4 h-4 ml-0.5" />
+                            <button 
+                                onClick={() => navigateTo('services')} 
+                                className="text-sm font-bold text-slate-400 hover:text-[#5fc38f] transition-colors flex items-center"
+                            >
+                                详情 <ChevronRightIcon className="w-4 h-4 ml-0.5" />
                             </button>
                         </div>
-                        <div className="space-y-3">
-                            {serviceItems.map((item) => (
-                               <div 
-                                   key={item.id} 
-                                   onClick={() => navigateTo('service-details', { serviceId: item.id })} 
-                                   className="flex justify-between items-center p-3 rounded-xl border border-slate-50 bg-slate-50/30 group cursor-pointer hover:bg-slate-50 transition-all active:scale-[0.98]"
-                               >
-                                   <div className="flex items-center">
-                                       <div className={`w-2 h-2 rounded-full mr-3 ${statusDots[item.status]}`}></div>
-                                       <div className="flex flex-col">
-                                           <p className="font-bold text-sm text-slate-800 group-hover:text-[#5fc38f] transition-colors">{item.type}</p>
-                                           <p className="text-[12px] text-slate-400 mt-0.5 font-medium">对象: {item.target}</p>
-                                       </div>
-                                   </div>
-                                   <div className="flex items-center">
-                                        <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full border ${statusStyles[item.status]}`}>
-                                            {item.status}
-                                        </span>
-                                        <ChevronRightIcon className="w-4 h-4 ml-2 text-slate-300" />
-                                   </div>
-                               </div>
+                        
+                        <div className="divide-y divide-slate-50">
+                            {sortedServices.map((service) => (
+                               <ServiceItem 
+                                   key={service.id} 
+                                   service={service} 
+                                   onClick={() => navigateTo('service-details', { serviceId: service.id })}
+                               />
                             ))}
                         </div>
                     </div>
                     
-                    <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-slate-50">
-                       {settingItems.map((item) => (
-                           <div 
-                                key={item.name} 
-                                onClick={item.action} 
-                                className="flex justify-between items-center p-4.5 hover:bg-slate-50 cursor-pointer border-b border-slate-50 last:border-0 transition-colors"
-                            >
-                               <div className="flex items-center space-x-4">
-                                   <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-emerald-50/50 text-[#5fc38f]">
-                                        {React.cloneElement(item.icon, { className: 'w-6 h-6' })}
-                                   </div>
-                                   <span className="text-base font-bold text-slate-700">{item.name}</span>
-                               </div>
-                               <ChevronRightIcon className="text-slate-200" />
-                           </div>
-                       ))}
+                    {/* 菜单列表 - Standard settings and info */}
+                    <div className="bg-white rounded-2xl shadow-sm overflow-hidden border border-slate-50 mb-6">
+                        <MenuListItem icon={<UserCircleIcon />} label="个人信息" onClick={() => navigateTo('employee-info')} />
+                        <MenuListItem icon={<TicketIcon />} label="优惠券" onClick={() => navigateTo('coupons')} />
+                        <MenuListItem icon={<FolderIcon />} label="档案包" onClick={() => navigateTo('documents')} />
+                        <MenuListItem icon={<ShareIcon />} label="分享班步" onClick={() => navigateTo('share')} />
+                        <MenuListItem icon={<CogIcon />} label="设置" onClick={() => {}} />
+                        <MenuListItem 
+                            icon={
+                                <svg className="w-6 h-6 stroke-[1.5]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                                </svg>
+                            } 
+                            label="渠道绑定" 
+                            onClick={() => navigateTo('channel-binding')}
+                            isLast 
+                        />
                     </div>
                 </div>
             </main>
