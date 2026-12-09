@@ -2,14 +2,14 @@
 import React from 'react';
 import { UserCircleIcon } from './icons';
 
-export const ApprovalFlow = () => {
+export const ApprovalFlow = ({ secondStageTitle = '人事审批' }: { secondStageTitle?: string }) => {
     const steps = [
         {
             title: '部门审批',
             approvers: '杭志平',
         },
         {
-            title: '人事审批',
+            title: secondStageTitle,
             approvers: '杭志平, 云才网络, 王振东, 傅小燕',
         }
     ];

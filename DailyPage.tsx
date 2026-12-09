@@ -10,6 +10,7 @@ import {
     LeaveRequestIcon,
     OAApprovalIcon,
     EmployeeServiceIcon,
+    ReimbursementIcon,
     BuildingOfficeIcon,
     ChevronDownIcon,
     UserCircleIcon,
@@ -182,6 +183,7 @@ const HrServicesSection = ({ navigateTo }: { navigateTo: (page: string) => void 
         { name: '考勤日历', icon: <AttendanceCalendarIcon />, category: 'attendance', onClick: () => navigateTo('attendance-calendar') },
         { name: '考勤查询', icon: <AttendanceSearchIcon />, category: 'attendance', onClick: () => navigateTo('attendance-query') },
         { name: '请假公出', icon: <LeaveRequestIcon />, category: 'attendance', onClick: () => navigateTo('apply-selection') },
+        { name: '报销审批', icon: <ReimbursementIcon />, category: 'oa', onClick: () => navigateTo('expense-reimbursement') },
         { name: 'OA审批', icon: <OAApprovalIcon />, category: 'oa', hasNotification: true, onClick: () => navigateTo('oa-approval') },
         { name: '员工服务', icon: <EmployeeServiceIcon />, category: 'employee' },
     ];

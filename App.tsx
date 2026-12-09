@@ -27,6 +27,7 @@ import { ApplySelectionPage } from './ApplySelectionPage';
 import { ManualCheckInPage } from './ManualCheckInPage';
 import { BusinessTripPage } from './BusinessTripPage';
 import { LeaveRequestPage } from './LeaveRequestPage';
+import { ExpenseReimbursementPage } from './ExpenseReimbursementPage';
 import { ChannelBindingPage } from './ChannelBindingPage';
 import { BottomNav, Tab } from './BottomNav';
 
@@ -107,6 +108,8 @@ export const App = () => {
                 return <BusinessTripPage onBack={onBack} />;
             case 'leave-request':
                 return <LeaveRequestPage onBack={onBack} />;
+            case 'expense-reimbursement':
+                return <ExpenseReimbursementPage onBack={onBack} />;
             case 'services':
                 return <ServicesPage onBack={onBack} navigateTo={navigateTo} />;
             case 'service-details':

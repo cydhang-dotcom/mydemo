@@ -51,6 +51,15 @@ export const EmployeeServiceIcon: React.FC<IconProps> = ({ className = "w-7 h-7"
     </svg>
 );
 
+export const ReimbursementIcon: React.FC<IconProps> = ({ className = "w-7 h-7" }) => (
+    <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
+        <rect x="9" y="8" width="22" height="24" rx="3" fill="currentColor" fillOpacity="0.15"/>
+        <path d="M16 14l4 4 4-4M15 20h10M15 24h10M20 18v9" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+        <circle cx="28" cy="27" r="5" fill="white" stroke="currentColor" strokeWidth="1.5"/>
+        <path d="M26.5 27l1.2 1.2 2.3-2.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+);
+
 // Existing generic icons...
 export const WalletIcon: React.FC<IconProps> = ({ className = "w-6 h-6" }) => (
     <svg xmlns="http://www.w3.org/2000/svg" className={className} fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
