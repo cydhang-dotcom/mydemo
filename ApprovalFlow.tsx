@@ -2,8 +2,20 @@
 import React from 'react';
 import { UserCircleIcon } from './icons';
 
-export const ApprovalFlow = ({ secondStageTitle = '人事审批' }: { secondStageTitle?: string }) => {
-    const steps = [
+interface FlowStepConfig {
+    title: string;
+    approvers: string;
+    hint?: string;
+}
+
+export const ApprovalFlow = ({
+    secondStageTitle = '人事审批',
+    customSteps,
+}: {
+    secondStageTitle?: string;
+    customSteps?: FlowStepConfig[];
+}) => {
+    const steps: FlowStepConfig[] = customSteps || [
         {
             title: '部门审批',
             approvers: '杭志平',
@@ -38,11 +50,14 @@ export const ApprovalFlow = ({ secondStageTitle = '人事审批' }: { secondStag
                         
                         <div className="ml-3 flex-grow">
                             <p className="text-sm font-medium text-slate-500 mb-2">{step.title}</p>
-                            <div className="bg-slate-50 rounded-lg p-3">
+                            <div className="bg-slate-50 rounded-lg p-3 space-y-1">
                                 <p className="text-sm text-slate-800">
                                     <span className="text-slate-400">可审批人：</span>
                                     {step.approvers}
                                 </p>
+                                {step.hint && (
+                                    <p className="text-xs text-slate-400">{step.hint}</p>
+                                )}
                             </div>
                         </div>
                     </div>

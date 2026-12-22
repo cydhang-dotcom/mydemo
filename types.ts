@@ -161,3 +161,61 @@ export interface Company {
     id: string;
     name: string;
 }
+
+export interface ApprovalFlowStep {
+    id: string;
+    role: string;
+    user?: string;
+    users?: string;
+    time?: string;
+    status: 'completed' | 'pending' | 'waiting' | 'rejected';
+}
+
+export interface ParsedInvoice {
+    id: string;
+    fileName: string;
+    invoiceType: string;
+    issueDate: string;
+    sellerName: string;
+    buyerName: string;
+    category: string;
+    amount: number;
+    buyerMatched: boolean;
+}
+
+export interface BankAccountInfo {
+    accountName: string;
+    bankName: string;
+    branchName: string;
+    cardNumber: string;
+}
+
+export interface ApprovalItem {
+    id: string;
+    category: '报销' | '考勤' | '合同';
+    type: string;
+    title: string;
+    status: '待处理' | '已同意' | '已支付' | '已驳回';
+    submitter: string;
+    dept: string;
+    submitTime: string;
+    iconType: 'briefcase' | 'pill' | 'umbrella' | 'reimbursement';
+    // Attendance fields
+    signed?: boolean;
+    hasLocation?: boolean;
+    hasImage?: boolean;
+    period?: string;
+    duration?: string;
+    entity?: string;
+    // Reimbursement fields
+    expenseType?: string;
+    amount?: string;
+    date?: string;
+    description?: string;
+    attachments?: string[];
+    invoices?: ParsedInvoice[];
+    bankAccount?: BankAccountInfo;
+    // Approval flow
+    flow: ApprovalFlowStep[];
+}
+

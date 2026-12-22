@@ -30,6 +30,8 @@ import { LeaveRequestPage } from './LeaveRequestPage';
 import { ExpenseReimbursementPage } from './ExpenseReimbursementPage';
 import { ChannelBindingPage } from './ChannelBindingPage';
 import { BottomNav, Tab } from './BottomNav';
+import { approvalsData } from './mockdata/approvals';
+import type { ApprovalItem } from './types';
 
 interface HistoryItem {
     page: string;
@@ -41,6 +43,7 @@ export const App = () => {
     const [contactsHistory, setContactsHistory] = useState<HistoryItem[]>([{ page: 'contacts' }]);
     const [dailyHistory, setDailyHistory] = useState<HistoryItem[]>([{ page: 'daily' }]);
     const [activeTab, setActiveTab] = useState<Tab>('my');
+    const [approvals, setApprovals] = useState<ApprovalItem[]>(approvalsData);
 
     const histories = {
         my: myHistory,
@@ -71,6 +74,55 @@ export const App = () => {
     const handleTabChange = (tab: Tab) => {
         setActiveTab(tab);
     };
+
+    const handleAddApproval = (item: ApprovalItem) => {
+        setApprovals(prev => [item, ...prev]);
+    };
+
+    const handleApprovalAction = (id: string, action: 'approve' | 'reject') => {
+        const now = new Date();
+        const pad = (n: number) => String(n).padStart(2, '0');
+        const timestamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+        setApprovals(prev =>
+            prev.map(item => {
+                if (item.id !== id) return item;
+
+                const pendingIndex = item.flow.findIndex(step => step.status === 'pending');
+                const updatedFlow = item.flow.map((step, idx) => {
+                    if (idx === pendingIndex) {
+                        return {
+                            ...step,
+                            user: '杭志平',
+                            time: timestamp,
+                            status: action === 'approve' ? ('completed' as const) : ('rejected' as const),
+                        };
+                    }
+                    if (action === 'approve' && idx === pendingIndex + 1 && step.status === 'waiting') {
+                        return { ...step, status: 'pending' as const };
+                    }
+                    return step;
+                });
+
+                const pendingStep = pendingIndex >= 0 ? item.flow[pendingIndex] : undefined;
+                const hasRemainingPending = updatedFlow.some(step => step.status === 'pending');
+                const nextStatus: ApprovalItem['status'] =
+                    action === 'reject'
+                        ? '已驳回'
+                        : hasRemainingPending
+                            ? '待处理'
+                            : pendingStep?.role === '出纳支付'
+                                ? '已支付'
+                                : '已同意';
+
+                return {
+                    ...item,
+                    status: nextStatus,
+                    flow: updatedFlow,
+                };
+            })
+        );
+    };
     
     const renderPage = () => {
         switch (currentView.page) {
@@ -97,9 +149,15 @@ export const App = () => {
             case 'attendance-query':
                 return <AttendanceQueryPage onBack={onBack} />;
             case 'oa-approval':
-                return <OAApprovalPage onBack={onBack} navigateTo={navigateTo} />;
+                return <OAApprovalPage onBack={onBack} navigateTo={navigateTo} approvals={approvals} />;
             case 'oa-approval-detail':
-                return <OAApprovalDetailPage onBack={onBack} approvalId={currentView.params.approvalId} />;
+                return (
+                    <OAApprovalDetailPage
+                        onBack={onBack}
+                        approval={approvals.find(a => a.id === currentView.params.approvalId)}
+                        onAction={handleApprovalAction}
+                    />
+                );
             case 'apply-selection':
                 return <ApplySelectionPage onBack={onBack} navigateTo={navigateTo} />;
             case 'manual-checkin':
@@ -109,7 +167,15 @@ export const App = () => {
             case 'leave-request':
                 return <LeaveRequestPage onBack={onBack} />;
             case 'expense-reimbursement':
-                return <ExpenseReimbursementPage onBack={onBack} />;
+                return (
+                    <ExpenseReimbursementPage
+                        onBack={onBack}
+                        onSubmitApproval={handleAddApproval}
+                        onViewApprovals={() => {
+                            setHistory(prev => [...prev.slice(0, -1), { page: 'oa-approval' }]);
+                        }}
+                    />
+                );
             case 'services':
                 return <ServicesPage onBack={onBack} navigateTo={navigateTo} />;
             case 'service-details':
